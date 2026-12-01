@@ -15,6 +15,7 @@ use domain::{
     usecases,
 };
 use serde::{Deserialize, Serialize};
+use tower_http::trace::TraceLayer;
 
 use crate::{AppState, error::ApiError, extract::ApiJson};
 
@@ -28,6 +29,7 @@ where
         .route("/health", get(health))
         .route("/emails/validate", post(validate_email))
         .route("/users", post(create_user::<R, C>))
+        .layer(TraceLayer::new_for_http())
         .with_state(Arc::new(state))
 }
 

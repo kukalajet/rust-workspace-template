@@ -28,6 +28,8 @@ enum Command {
 }
 
 fn main() -> Result<()> {
+    telemetry::init("warn")?;
+
     let cli = Cli::parse();
 
     match cli.command {
@@ -40,6 +42,8 @@ fn main() -> Result<()> {
 }
 
 fn check_file(path: &Path) -> Result<()> {
+    tracing::debug!(path = %path.display(), "reading file");
+
     let contents = std::fs::read_to_string(path)
         .with_context(|| format!("failed to read {}", path.display()))?;
 

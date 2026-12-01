@@ -38,7 +38,7 @@ impl IntoResponse for ApiError {
 
         // Never leak internal details to clients; log them instead.
         let message = if status.is_server_error() {
-            eprintln!("internal error: {self:?}");
+            tracing::error!(error = ?self, "request failed");
             "internal server error".to_owned()
         } else {
             self.to_string()
