@@ -1,21 +1,21 @@
 use anyhow::{Context, Result};
 use memory::InMemoryUserRepository;
-use server::AppState;
+use server::{AppState, Config};
 use system::SystemClock;
 use tokio::net::TcpListener;
 use tracing::{error, info};
-
-const ADDRESS: &str = "127.0.0.1:3000";
 
 #[tokio::main]
 async fn main() -> Result<()> {
     telemetry::init("info,tower_http=debug")?;
 
-    let listener = TcpListener::bind(ADDRESS)
-        .await
-        .with_context(|| format!("failed to bind {ADDRESS}"))?;
+    let config = Config::from_env().context("invalid configuration")?;
 
-    info!(address = ADDRESS, "server listening");
+    let listener = TcpListener::bind(config.address)
+        .await
+        .with_context(|| format!("failed to bind {}", config.address))?;
+
+    info!(address = %config.address, "server listening");
 
     // The composition root: choose the real adapters for every service.
     let state = AppState {
